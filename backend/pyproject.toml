@@ -1,0 +1,33 @@
+[project]
+name = "ez-grocery-backend"
+version = "0.1.0"
+description = "FastAPI backend for ez-grocery: family pantry, recipes, hybrid dish brainstorming, and inventory-aware shopping lists."
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "sqlalchemy>=2.0.36",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "itsdangerous>=2.2.0",
+    "httpx>=0.27.2",
+    "python-dotenv>=1.0.1",
+    "psycopg[binary]>=3.2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "ruff>=0.7.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+ignore = ["B008"]
