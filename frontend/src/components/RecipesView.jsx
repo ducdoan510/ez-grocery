@@ -221,7 +221,7 @@ export default function RecipesView({ kitchen, onDataChanged, onGoToShopping, no
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', flexWrap: 'wrap' }}>
+        <div className="page-header-actions">
           <div className="search-box">
             <Search size={15} />
             <input
@@ -442,7 +442,7 @@ export default function RecipesView({ kitchen, onDataChanged, onGoToShopping, no
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 2fr', gap: '0.65rem' }}>
+              <div className="recipe-meta-grid">
                 <div>
                   <label className="field-label" htmlFor="rec-servings">
                     Servings
@@ -471,7 +471,7 @@ export default function RecipesView({ kitchen, onDataChanged, onGoToShopping, no
                     onChange={(e) => setForm({ ...form, prep_minutes: e.target.value })}
                   />
                 </div>
-                <div>
+                <div className="span-full-mobile">
                   <label className="field-label" htmlFor="rec-tags">
                     Tags (comma separated)
                   </label>
@@ -521,19 +521,11 @@ export default function RecipesView({ kitchen, onDataChanged, onGoToShopping, no
                   </button>
                 </div>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                   {form.ingredients.map((ing, idx) => (
-                    <div
-                      key={idx}
-                      style={{
-                        display: 'grid',
-                        gridTemplateColumns: '2fr 0.7fr 0.85fr auto auto',
-                        gap: '0.45rem',
-                        alignItems: 'center',
-                      }}
-                    >
+                    <div key={idx} className="ingredient-row-grid">
                       <input
-                        className="input"
+                        className="input ing-name-input"
                         placeholder="Ingredient name"
                         value={ing.name}
                         onChange={(e) => {
@@ -651,7 +643,8 @@ export default function RecipesView({ kitchen, onDataChanged, onGoToShopping, no
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    gap: '0.75rem',
+                    gap: '0.6rem',
+                    flexWrap: 'wrap',
                     padding: '0.6rem 0.85rem',
                     background: 'var(--bg-subtle)',
                     borderRadius: 'var(--radius-sm)',
@@ -665,7 +658,7 @@ export default function RecipesView({ kitchen, onDataChanged, onGoToShopping, no
                       servings
                     </div>
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexWrap: 'wrap' }}>
                     {[0.5, 1, 2, 3].map((mult) => (
                       <button
                         key={mult}

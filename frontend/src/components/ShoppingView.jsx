@@ -138,15 +138,8 @@ export default function ShoppingView({ kitchen, onDataChanged, notify }) {
 
       {canEdit && (
         <form onSubmit={handleAdd} className="surface surface-padded" style={{ marginBottom: '1.25rem' }}>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '2.2fr 0.7fr 0.85fr 1fr auto',
-              gap: '0.6rem',
-              alignItems: 'end',
-            }}
-          >
-            <div>
+          <div className="shopping-add-grid">
+            <div className="span-full-mobile">
               <label className="field-label" htmlFor="shop-add-name">
                 Add grocery to buy
               </label>
@@ -194,7 +187,7 @@ export default function ShoppingView({ kitchen, onDataChanged, notify }) {
               </select>
             </div>
 
-            <div>
+            <div className="span-full-mobile">
               <label className="field-label" htmlFor="shop-add-cat">
                 Aisle
               </label>
@@ -216,9 +209,9 @@ export default function ShoppingView({ kitchen, onDataChanged, notify }) {
             <button
               id="btn-add-shopping"
               type="submit"
-              className="btn btn-primary"
+              className="btn btn-primary span-full-tablet span-full-mobile"
               disabled={busy || !name.trim()}
-              style={{ height: 40 }}
+              style={{ height: 42 }}
             >
               <Plus size={16} />
               Add

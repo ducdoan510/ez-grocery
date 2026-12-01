@@ -140,7 +140,7 @@ export default function BrainstormView({ kitchen, authConfig, onDataChanged, not
           </p>
         </div>
 
-        <div className="nav-tabs">
+        <div className="segmented-tabs">
           <button
             id="btn-mode-offline"
             type="button"
@@ -193,8 +193,7 @@ export default function BrainstormView({ kitchen, authConfig, onDataChanged, not
 
           <select
             aria-label="Filter by missing ingredients"
-            className="select"
-            style={{ width: 205 }}
+            className="select toolbar-select-wide"
             value={maxMissing}
             onChange={(e) => setMaxMissing(e.target.value)}
           >

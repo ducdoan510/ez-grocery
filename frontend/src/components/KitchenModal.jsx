@@ -275,16 +275,27 @@ export default function KitchenModal({
               gap: '1.1rem',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '0.6rem',
+                flexWrap: 'wrap',
+              }}
+            >
               <h3 style={{ fontSize: '1.12rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
                 <Users size={17} />
                 Members of {activeKitchen.name}
               </h3>
               {isOwner && (
-                <form onSubmit={handleRename} style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
+                <form
+                  onSubmit={handleRename}
+                  style={{ display: 'flex', gap: '0.4rem', alignItems: 'center', flex: '1 1 220px', maxWidth: 280 }}
+                >
                   <input
                     className="input"
-                    style={{ width: 170, padding: '0.35rem 0.6rem', fontSize: '0.84rem' }}
+                    style={{ padding: '0.35rem 0.6rem', fontSize: '0.84rem' }}
                     value={renameValue}
                     onChange={(e) => setRenameValue(e.target.value)}
                     aria-label="Rename kitchen"
@@ -304,28 +315,26 @@ export default function KitchenModal({
               {members.map((m) => {
                 const isSelf = m.user_id === user.id;
                 return (
-                  <div
-                    key={m.user_id}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '0.75rem',
-                      padding: '0.68rem 0.9rem',
-                      borderBottom: '1px solid var(--border-hairline)',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                  <div key={m.user_id} className="member-row">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', minWidth: 0 }}>
                       {m.avatar_url ? (
                         <img className="avatar-circle" src={m.avatar_url} alt={m.name} />
                       ) : (
                         <span className="avatar-circle">{initialsFor(m.name)}</span>
                       )}
-                      <div>
+                      <div style={{ minWidth: 0 }}>
                         <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>
                           {m.name} {isSelf && <span style={{ color: 'var(--ink-muted)' }}>(you)</span>}
                         </div>
-                        <div style={{ fontSize: '0.79rem', color: 'var(--ink-muted)' }}>{m.email}</div>
+                        <div
+                          style={{
+                            fontSize: '0.79rem',
+                            color: 'var(--ink-muted)',
+                            overflowWrap: 'anywhere',
+                          }}
+                        >
+                          {m.email}
+                        </div>
                       </div>
                     </div>
 
@@ -419,13 +428,14 @@ export default function KitchenModal({
                           alignItems: 'center',
                           justifyContent: 'space-between',
                           gap: '0.5rem',
-                          padding: '0.5rem 0.75rem',
+                          flexWrap: 'wrap',
+                          padding: '0.55rem 0.75rem',
                           background: 'var(--bg-subtle)',
                           borderRadius: 'var(--radius-sm)',
                           fontSize: '0.84rem',
                         }}
                       >
-                        <div>
+                        <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
                           <strong>{inv.invited_email || 'Anyone with invite link'}</strong>{' '}
                           <span className="tag">{inv.role}</span>
                         </div>

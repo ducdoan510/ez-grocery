@@ -212,7 +212,7 @@ export default function InventoryView({ kitchen, onDataChanged, notify }) {
       {canEdit && (
         <form onSubmit={handleQuickAdd} className="surface surface-padded" style={{ marginBottom: '1.1rem' }}>
           <div className="quick-add-grid">
-            <div className="span-full-sm">
+            <div className="span-full-tablet span-full-mobile">
               <label className="field-label" htmlFor="inv-add-name">
                 Log bought or on-hand grocery
               </label>
@@ -297,7 +297,7 @@ export default function InventoryView({ kitchen, onDataChanged, notify }) {
               </select>
             </div>
 
-            <div>
+            <div className="span-full-mobile">
               <label className="field-label" htmlFor="inv-add-exp">
                 Expires (optional)
               </label>
@@ -313,9 +313,9 @@ export default function InventoryView({ kitchen, onDataChanged, notify }) {
             <button
               id="btn-add-inventory"
               type="submit"
-              className="btn btn-primary"
+              className="btn btn-primary span-full-tablet span-full-mobile"
               disabled={submitting || !name.trim()}
-              style={{ height: 40 }}
+              style={{ height: 42 }}
             >
               <Plus size={16} />
               Log Item
@@ -393,11 +393,10 @@ export default function InventoryView({ kitchen, onDataChanged, notify }) {
           </button>
         </div>
 
-        <div style={{ display: 'flex', gap: '0.55rem', alignItems: 'center', flexWrap: 'wrap' }}>
+        <div className="toolbar-filters">
           <select
             aria-label="Filter by category"
-            className="select"
-            style={{ width: 145 }}
+            className="select toolbar-select"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
           >
@@ -456,7 +455,7 @@ export default function InventoryView({ kitchen, onDataChanged, notify }) {
                   key={item.id}
                   className={`inventory-row ${item.quantity <= 0 ? 'depleted' : ''}`}
                 >
-                  <div>
+                  <div className="inv-main">
                     <div className="item-title">
                       <span>{item.name}</span>
                       {item.quantity <= 0 && <span className="tag tag-danger">Out of stock</span>}
@@ -474,7 +473,7 @@ export default function InventoryView({ kitchen, onDataChanged, notify }) {
                     <span className="tag">{item.category}</span>
                   </div>
 
-                  <div>
+                  <div className="inv-stepper">
                     {canEdit ? (
                       <div className="stepper" aria-label={`Adjust quantity for ${item.name}`}>
                         <button
@@ -502,7 +501,7 @@ export default function InventoryView({ kitchen, onDataChanged, notify }) {
                   </div>
 
                   {canEdit && (
-                    <div style={{ display: 'flex', gap: '0.25rem' }}>
+                    <div className="inv-actions">
                       <button
                         type="button"
                         className="btn btn-ghost btn-icon"

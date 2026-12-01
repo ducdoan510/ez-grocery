@@ -39,7 +39,7 @@ export default function Header({
             <span className="brand-icon">
               <Leaf size={17} />
             </span>
-            <span>ez-grocery</span>
+            <span className="brand-wordmark">ez-grocery</span>
           </span>
 
           {activeKitchen && (
@@ -50,7 +50,7 @@ export default function Header({
               onClick={onOpenKitchenModal}
               title="Switch kitchen or share with family"
             >
-              <span>{activeKitchen.name}</span>
+              <span className="kitchen-trigger-name">{activeKitchen.name}</span>
               <span className="kitchen-badge">
                 <Users size={12} />
                 {activeKitchen.member_count}
@@ -60,7 +60,7 @@ export default function Header({
                   +{pendingInviteCount}
                 </span>
               )}
-              <ChevronDown size={14} style={{ color: 'var(--ink-muted)' }} />
+              <ChevronDown size={14} style={{ color: 'var(--ink-muted)', flexShrink: 0 }} />
             </button>
           )}
         </div>
@@ -76,7 +76,7 @@ export default function Header({
                 className={`nav-tab ${activeTab === tab.id ? 'active' : ''}`}
                 onClick={() => onSelectTab(tab.id)}
               >
-                <Icon size={15} />
+                <Icon size={16} />
                 <span>{tab.label}</span>
                 {tab.badge > 0 && <span className="nav-count tabular">{tab.badge}</span>}
               </button>
@@ -91,7 +91,7 @@ export default function Header({
             ) : (
               <span className="avatar-circle">{initialsFor(user.name)}</span>
             )}
-            <span>{user.name.split(' ')[0]}</span>
+            <span className="avatar-name">{user.name.split(' ')[0]}</span>
           </div>
           <button
             id="btn-logout"
