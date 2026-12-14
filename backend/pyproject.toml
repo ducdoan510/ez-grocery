@@ -31,3 +31,6 @@ target-version = "py312"
 
 [tool.ruff.lint]
 ignore = ["B008"]
+
+[tool.vercel]
+entrypoint = "app.main:app"

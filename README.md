@@ -1,6 +1,6 @@
 # ez-grocery
 
-A shared family pantry, recipe book, meal brainstormer, and inventory-aware grocery list app built with **FastAPI + SQLAlchemy (SQLite / PostgreSQL)** and **Vite + React**.
+A shared family pantry, recipe book, meal brainstormer, and inventory-aware grocery list app built with **FastAPI + SQLAlchemy (SQLite / PostgreSQL)** and **Vite + React**, deployed as a single project on **Vercel** with **Neon Postgres**.
 
 ## Features
 
@@ -13,53 +13,35 @@ A shared family pantry, recipe book, meal brainstormer, and inventory-aware groc
 
 ---
 
-## Deploy to Google Cloud Run + Neon Postgres ($0/mo Free Tier)
+## Deploy to Vercel + Neon Postgres
 
-In production, the multi-stage `Dockerfile` builds the React frontend and serves both the UI and API from a single FastAPI container on Cloud Run (`us-central1` Always Free Tier 1, scaling to zero when idle).
+`vercel.json` uses **Vercel Services** to deploy both `frontend/` (Vite React SPA on Vercel's CDN) and `backend/` (FastAPI on Vercel Fluid Compute) inside a single Vercel project on one domain — with `/api/*` routed to FastAPI and everything else (including `/invite/*` deep links) routed to the React SPA.
 
-### Step 1 — Create a Free Postgres Database (Neon)
-1. Sign up at [neon.tech](https://neon.tech) (Free plan: 1 GB storage, 100 CU-hours/mo, never expires).
-2. Create a project (`ez-grocery`) and copy the **Connection string** (`postgresql://...?sslmode=require`).
+### Step 1 — Import the Repository on Vercel
+1. Open [vercel.com/new](https://vercel.com/new) and import `ducdoan510/ez-grocery`.
+2. Keep **Root Directory** at the repository root (`.`) and select the **Services** framework preset (detected from `vercel.json`).
 
-### Step 2 — Create Google OAuth Credentials
-1. Open [Google Cloud Console](https://console.cloud.google.com/) and select/create a project.
-2. Configure **Google Auth Platform → Audience** (or **APIs & Services → OAuth consent screen**):
-   - Choose **External**.
-   - For private family/friends use (up to 100 people), keep it in **Testing** mode and add their Gmail addresses under **Test users** (or click **Publish App** for public access).
-3. Go to **Clients → + Create Client** (or **Credentials → + Create Credentials → OAuth client ID**):
-   - Application type: **Web application**
-   - Save your **Client ID** and **Client Secret** (you'll add the Cloud Run callback URI right after Step 4).
+### Step 2 — Add Environment Variables in Vercel
+Under **Environment Variables**, add:
 
-### Step 3 — Prepare Your Local (Gitignored) Cloud Run Env File
-```bash
-cp deploy/env.cloudrun.yaml.example deploy/env.cloudrun.yaml
+| Name | Value |
+| --- | --- |
+| `DATABASE_URL` | Your Neon pooled `postgresql://...?sslmode=require` connection string |
+| `SECRET_KEY` | Your random 40+ character string |
+| `GOOGLE_CLIENT_ID` | Your Google OAuth Client ID |
+| `GOOGLE_CLIENT_SECRET` | Your Google OAuth Client Secret |
+| `ALLOW_DEV_AUTH` | `false` |
+| `PUBLIC_URL` *(optional)* | Only needed if pinning a custom domain (otherwise `VERCEL_PROJECT_PRODUCTION_URL` is auto-detected) |
+| `GEMINI_API_KEY` *(optional)* | Unlocks AI Chef brainstorming |
+
+Click **Deploy**.
+
+### Step 3 — Update Google OAuth Redirect URI
+In **Google Cloud Console → Google Auth Platform → Clients → your Web OAuth Client**, add your Vercel callback URL under **Authorized redirect URIs**:
+```text
+https://<your-project>.vercel.app/api/auth/google/callback
 ```
-Edit `deploy/env.cloudrun.yaml` and fill in:
-- `DATABASE_URL` (your Neon connection string)
-- `SECRET_KEY` (run `python3 -c "import secrets; print(secrets.token_urlsafe(48))"`)
-- `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`
-- Keep `ALLOW_DEV_AUTH: "false"`
-
-*(Never commit `deploy/env.cloudrun.yaml` — it is already listed in `.gitignore`.)*
-
-### Step 4 — Deploy to Google Cloud Run
-Install the [Google Cloud CLI (`gcloud`)](https://cloud.google.com/sdk/docs/install), sign in (`gcloud auth login`), enable the required APIs once, and deploy:
-
-```bash
-gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com \
-  --project <YOUR_GCP_PROJECT_ID>
-
-./deploy/deploy-cloudrun.sh <YOUR_GCP_PROJECT_ID>
-```
-
-### Step 5 — Wire Up the Final Callback URL
-1. Copy the printed Cloud Run URL (e.g. `https://ez-grocery-xxxxx-uc.a.run.app`).
-2. Put it in `deploy/env.cloudrun.yaml` as `PUBLIC_URL`, then re-run `./deploy/deploy-cloudrun.sh <YOUR_GCP_PROJECT_ID>`.
-3. In Google Cloud Console → your OAuth Web Client → **Authorized redirect URIs**, add:
-   ```text
-   https://<your-cloud-run-url>/api/auth/google/callback
-   ```
-4. *(Recommended)* Set a **$1 / $5 Billing Budget Alert** in GCP Billing so you always get notified if usage ever leaves the free tier.
+*(If you attach a custom domain to Vercel, add `https://<your-custom-domain>/api/auth/google/callback` as well and set `PUBLIC_URL=https://<your-custom-domain>`.)*
 
 ---
 
@@ -80,14 +62,6 @@ npm install
 npm run dev
 ```
 Open `http://localhost:5173`. Vite proxies `/api/*` directly to `http://127.0.0.1:8000`.
-
-### Optional AI Chef Setup
-Add either (or both) keys in `backend/.env` or `deploy/env.cloudrun.yaml`:
-```env
-GEMINI_API_KEY=your-gemini-key
-# or
-OPENAI_API_KEY=your-openai-key
-```
 
 ## Running Tests
 

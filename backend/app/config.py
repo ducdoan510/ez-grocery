@@ -11,6 +11,15 @@ def normalize_database_url(url: str) -> str:
     return cleaned
 
 
+def _https_origin(host_or_url: str) -> str:
+    cleaned = host_or_url.strip().rstrip("/")
+    if not cleaned:
+        return ""
+    if cleaned.startswith(("http://", "https://")):
+        return cleaned
+    return f"https://{cleaned}"
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -21,11 +30,16 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./ez_grocery.db"
     secret_key: str = "ez-grocery-dev-secret-change-in-production"
 
-    # Single production URL (e.g. https://ez-grocery-xxxx.a.run.app) — auto-derives callback & origin
+    # Optional explicit production URL (takes priority over Vercel system URLs)
     public_url: str = ""
     frontend_url: str = "http://localhost:5173"
     backend_url: str = "http://localhost:8000"
     static_dir: str = ""
+
+    # Vercel system environment variables (populated automatically on Vercel)
+    vercel: str = ""
+    vercel_project_production_url: str = ""
+    vercel_url: str = ""
 
     # Google OAuth 2.0
     google_client_id: str = ""
@@ -45,19 +59,34 @@ class Settings(BaseSettings):
     session_max_age_seconds: int = 60 * 60 * 24 * 14  # 14 days
 
     @property
+    def is_vercel(self) -> bool:
+        return self.vercel.strip().lower() in ("1", "true", "yes")
+
+    @property
     def effective_database_url(self) -> str:
         return normalize_database_url(self.database_url)
 
+    def _inferred_public_url(self) -> str:
+        if self.public_url.strip():
+            return _https_origin(self.public_url)
+        if self.vercel_project_production_url.strip():
+            return _https_origin(self.vercel_project_production_url)
+        if self.vercel_url.strip():
+            return _https_origin(self.vercel_url)
+        return ""
+
     @property
     def effective_frontend_url(self) -> str:
-        if self.public_url.strip():
-            return self.public_url.strip().rstrip("/")
+        inferred = self._inferred_public_url()
+        if inferred:
+            return inferred
         return self.frontend_url.strip().rstrip("/")
 
     @property
     def effective_backend_url(self) -> str:
-        if self.public_url.strip():
-            return self.public_url.strip().rstrip("/")
+        inferred = self._inferred_public_url()
+        if inferred:
+            return inferred
         return self.backend_url.strip().rstrip("/")
 
     @property

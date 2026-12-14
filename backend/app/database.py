@@ -2,6 +2,7 @@ from collections.abc import Generator
 
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from sqlalchemy.pool import NullPool
 
 from app.config import settings
 
@@ -18,7 +19,11 @@ def _make_engine(url: str):
 
         return eng
 
-    # PostgreSQL (Neon / Supabase / Cloud SQL): pre-ping handles serverless scale-to-zero cleanly
+    # Serverless functions on Vercel should rely on Neon's PgBouncer pooler via NullPool
+    if settings.is_vercel:
+        return create_engine(url, poolclass=NullPool, future=True)
+
+    # Long-lived servers: pre-ping handles serverless Postgres wake-ups cleanly
     return create_engine(
         url,
         pool_pre_ping=True,
