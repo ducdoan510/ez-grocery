@@ -68,9 +68,6 @@ origins = {
     "http://localhost:5173",
     "http://127.0.0.1:5173",
 }
-if settings.vercel_url.strip():
-    v_url = settings.vercel_url.strip().rstrip("/")
-    origins.add(v_url if v_url.startswith("http") else f"https://{v_url}")
 
 app.add_middleware(
     CORSMiddleware,
@@ -93,5 +90,4 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-if not settings.is_vercel:
-    configure_spa_static(app)
+configure_spa_static(app)
